@@ -32,6 +32,8 @@
 
 ![Редактор и импорт профилей](docs/images/editor.png)
 
+<p align="center"><img src="docs/images/mobile.png" width="320" alt="Мобильная вёрстка панели"></p>
+
 </details>
 
 ## Установка на Windows
