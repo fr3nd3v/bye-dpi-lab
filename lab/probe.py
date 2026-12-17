@@ -40,7 +40,7 @@ async def check(host, resolver, port, budget):
             for t in (
                 b"/sorry/",
                 b"captcha-form",
-                b"accounts.google.com/servicelogin",
+                b"location: https://accounts.google.com/",
                 b"location: https://consent.",
             )
         ):

@@ -54,7 +54,12 @@ class Scheduler:
         return dict(s, queue=len(s["queue"]), ranking=rankings(s))
 
     def start(self, opt):
-        if self.state and self.state["status"] in ("running", "paused"):
+        if (
+            self.task
+            and not self.task.done()
+            or self.state
+            and self.state["status"] in ("running", "paused")
+        ):
             raise ValueError("Finish or cancel the current session")
         if opt.mode != "DNS":
             if self.info["error"]:
@@ -91,7 +96,7 @@ class Scheduler:
         if not s or s["status"] not in ("running", "paused"):
             raise ValueError("No active session")
         if action == "resume":
-            if s["status"] != "paused":
+            if s["status"] != "paused" or self.task and not self.task.done():
                 raise ValueError("Session is running")
             if s["used"] >= s["options"]["budget"] * 1000000:
                 raise ValueError("Traffic limit. Start a new session.")
@@ -114,7 +119,7 @@ class Scheduler:
         g = s["generation"]
         rows = [r for r in s["rows"] if r["phase"] == "scan"]
         ranked = summarize(rows, opt.weights)
-        if g:
+        if g and len(s["trend"]) < g:
             recent = sorted(
                 [r for r in rows if r["generation"] == g], key=lambda r: r["time"]
             )
@@ -158,7 +163,7 @@ class Scheduler:
                 self.save(f"Generation {g + 1}, queue {len(queue)}", "DEBUG")
                 return True
         finalists = [
-            r for r in ranked if r["access"] and (opt.depth == "tls" or r["play"])
+            r for r in ranked if r["access_rate"] and (opt.depth == "tls" or r["rate"])
         ][:3]
         if not finalists:
             return False

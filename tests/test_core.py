@@ -93,3 +93,14 @@ async def test_real_proxy():
         assert port > 0
     with pytest.raises(OSError):
         await asyncio.open_connection("127.0.0.1", port)
+
+
+def test_control_variation():
+    common = dict(access=True, play=True, dns="System", latency=20, dns_stats=[])
+    rows = [dict(common, args="", phase="control", mbps=speed) for speed in [4, 6]]
+    rows.extend(
+        dict(common, args="-s 1", phase=phase, mbps=6)
+        for phase in ["scan", "final", "final"]
+    )
+    pair = next(r for r in summarize(rows, Options().weights) if r["args"])
+    assert pair["comparison"]["delta"] == 1 and not pair["comparison"]["outside"]

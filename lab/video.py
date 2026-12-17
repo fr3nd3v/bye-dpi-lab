@@ -76,7 +76,10 @@ async def playback(pool, resolver, port, budget, opt, data):
                 if (
                     resp["status"] in (401, 429)
                     or "/sorry/" in uri.path
-                    or host.startswith(("accounts.google.", "consent."))
+                    or (
+                        event.get("type") == "Document"
+                        and host.startswith(("accounts.google.", "consent."))
+                    )
                 ):
                     blocked.set()
                 if (
@@ -102,6 +105,7 @@ async def playback(pool, resolver, port, budget, opt, data):
             )
             await page.add_init_script("""window.__stalls=0;
               document.addEventListener('waiting',e=>{if(e.target.currentTime>0) window.__stalls++},true)""")
+            first_time = None
             started = time.monotonic()
             try:
                 await page.goto(
@@ -136,11 +140,13 @@ async def playback(pool, resolver, port, budget, opt, data):
                         if failed:
                             raise RuntimeError("Video playback error")
                         if ready >= 2 and width and current > 0:
+                            if first_time is None or current < first_time:
+                                first_time = current
                             data.setdefault(
                                 "startup_ms", round(1000 * (time.monotonic() - started))
                             )
                             if (
-                                current >= 3
+                                current - first_time >= 3
                                 and data["media_bytes"] > 0
                                 and data["segments"] > 0
                             ):

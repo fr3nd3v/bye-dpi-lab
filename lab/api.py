@@ -60,7 +60,7 @@ async def local(request: Request, call_next):
             "X-Frame-Options": "DENY",
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
-            "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws://127.0.0.1:8765 ws://localhost:8765; frame-ancestors 'none'",
+            "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws://127.0.0.1:8765 ws://localhost:8765; frame-ancestors 'none'",
         }
     )
     return response
