@@ -77,7 +77,9 @@ async def measure(job, opt, flags, budget, browser, progress=None):
                 if budget.left <= 0:
                     raise Limit("Traffic limit")
                 try:
-                    async with asyncio.timeout(min(opt.timeout, 10)):
+                    async with asyncio.timeout(
+                        min(opt.timeout, 3 if job.get("screen") else 10)
+                    ):
                         if opt.mode == "DNS":
                             await resolver.lookup(host)
                             data["sites"][host] = {"dns": True}
@@ -108,7 +110,8 @@ async def measure(job, opt, flags, budget, browser, progress=None):
                 data["access"] = all(x["ok"] for x in resolver.stats)
                 if not data["access"]:
                     data["error"] = "DNS lookup failed"
-            elif opt.depth == "video" and data["access"]:
+            elif not job.get("screen") and opt.depth == "video" and data["access"]:
+                data["video_test"] = True
                 await playback(browser, resolver, port, budget, opt, data)
     except (Limit, Challenge):
         raise

@@ -2,6 +2,27 @@ from statistics import mean, median
 from collections import defaultdict
 
 
+def site_count(row):
+    """Count responsive endpoints. A redirect is not video evidence."""
+    return sum(
+        200 <= v.get("http", 0) < 400
+        and (host != "www.youtube.com" or v.get("verified", False))
+        for host, v in row.get("sites", {}).items()
+    )
+
+
+def order(row):
+    return (
+        row["verified"],
+        (row["rate"] or 0) > 0,
+        bool(row["access_rate"]) and row["rate"] is None,
+        bool(row["access_rate"]),
+        row["score"] if row["rate"] is not None else row["reachable"],
+        row["score"],
+        -(row["latency"] if row["latency"] is not None else float("inf")),
+    )
+
+
 def summarize(rows, weights):
     groups = defaultdict(list)
     for r in rows:
@@ -13,11 +34,15 @@ def summarize(rows, weights):
         lats = [r["latency"] for r in group if r["latency"] is not None]
         n = len(group)
         access = sum(bool(r["access"]) for r in group) / n
-        rate = sum(bool(r["play"]) and not r.get("error") for r in group) / n
+        attempts = [r for r in group if not r.get("screen")]
+        count = len(attempts)
+        rate = sum(bool(r["play"]) and not r.get("error") for r in attempts) / max(
+            1, count
+        )
         stability = sum(
             bool(r["play"]) and not r.get("stalls") and not r.get("error")
-            for r in group
-        ) / max(3, n)
+            for r in attempts
+        ) / max(3, count)
         speed = mean(speeds) if speeds else None
         latency = mean(lats) if lats else None
         factors = [
@@ -29,7 +54,7 @@ def summarize(rows, weights):
         ]
         dns = [s for r in group for s in r["dns_stats"]]
         times = [s["ms"] for s in dns if s["ok"]]
-        video_seen = any(r["play"] is not None for r in group)
+        video_seen = any(r["play"] is not None or r.get("video_test") for r in attempts)
         ranking.append(
             dict(
                 last,
@@ -37,7 +62,9 @@ def summarize(rows, weights):
                 tests=n,
                 errors=sum(bool(r.get("error")) for r in group),
                 rate=round(rate * 100, 1) if video_seen else None,
-                verified=rate == 1 and n >= 3 and stability == 1,
+                reachable=site_count(last),
+                video_tests=count if video_seen else 0,
+                verified=rate == 1 and count >= 3 and stability == 1,
                 stability=round(stability * 100, 1) if video_seen else None,
                 confidence=round(min(n / 5, 1) * 100),
                 access_rate=round(access * 100)
@@ -75,4 +102,4 @@ def summarize(rows, weights):
                     "delta": round(delta, 3),
                     "outside": abs(delta) > margin,
                 }
-    return sorted(ranking, key=lambda r: (r["verified"], r["score"]), reverse=True)
+    return sorted(ranking, key=order, reverse=True)

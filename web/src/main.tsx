@@ -31,6 +31,8 @@ import {
 import "@fontsource-variable/manrope";
 import "./style.css";
 import { Button as B } from "./components/ui/button";
+import { Profiles, Active } from "./profiles";
+import { eligible } from "./ranking";
 import { Addresses } from "./addresses";
 import { Controls } from "./forms";
 import { Plot, Logs, Optimization, Results } from "./reports";
@@ -187,7 +189,7 @@ function App() {
   }
   const rows = (s?.ranking || []).filter((r) => !!r.args);
   const complete = rows.filter((r) => r.verified);
-  const best = rows.find((r) => r.access_rate > 0);
+  const best = rows.find(eligible);
   const rates = (s?.rows || []).filter((r) => r.args && r.play != null);
   const speeds = (s?.rows || [])
     .filter((r) => r.args)
@@ -409,34 +411,41 @@ function App() {
               </a>
             </div>
           )}
+          <Active data={data} t={t} notify={notify} />
           {s?.reason && <div className="warn">{s.reason}</div>}
           {busy && page !== 0 && <div className="row mb-4">{controls}</div>}
           {page === 0 && (
             <>
               <section className="hero">
                 <Signal />
-                <div className="relative">
-                  <div className="eyebrow">
-                    <span className={data.engine.version ? "dot" : "dot off"} />
-                    {s
-                      ? status[s.status]
-                      : data.engine.version
-                        ? t("Готово к запуску", "Ready to scan")
-                        : t("Требуется ByeDPI", "Connect ByeDPI")}
+                <div className="relative summaryBar">
+                  <div>
+                    <div className="eyebrow">
+                      <span
+                        className={data.engine.version ? "dot" : "dot off"}
+                      />
+                      {s
+                        ? status[s.status]
+                        : data.engine.version
+                          ? t("Готово к запуску", "Ready to scan")
+                          : t("Требуется ByeDPI", "Connect ByeDPI")}
+                    </div>
+                    <h2>
+                      {dns
+                        ? t("Тест DNS", "DNS benchmark")
+                        : s?.phase === "final"
+                          ? t("Проверка видео", "Testing playback")
+                          : t("Подбор конфигурации", "Configuration scan")}
+                    </h2>
+                    <p>
+                      {s
+                        ? `${opts.mode}  ·  ${t("Поколение", "Generation")} ${s.generation}  ·  ${s.elapsed} ${t("с", "s")}  ·  ${(s.used / 1e6).toFixed(1)} / ${opts.budget} MB`
+                        : t(
+                            "Сравните профили ByeDPI и DNS в своей сети.",
+                            "Compare ByeDPI profiles and DNS on your network.",
+                          )}
+                    </p>
                   </div>
-                  <h2>
-                    {dns
-                      ? t("Тест DNS", "DNS benchmark")
-                      : t("Подбор конфигурации", "Configuration scan")}
-                  </h2>
-                  <p>
-                    {s
-                      ? `${opts.mode}  ·  ${t("Поколение", "Generation")} ${s.generation}  ·  ${s.elapsed} ${t("с", "s")}  ·  ${(s.used / 1e6).toFixed(1)} / ${opts.budget} MB`
-                      : t(
-                          "Сравните профили ByeDPI и DNS в своей сети.",
-                          "Compare ByeDPI profiles and DNS on your network.",
-                        )}
-                  </p>
                   <div className="row">
                     {controls}
                     <B onClick={() => nav(1)}>
@@ -448,14 +457,15 @@ function App() {
               </section>
               {s && (
                 <div className="progress">
-                  <Timer /> {s.rows.length} {t("проверок", "checks")} ·{" "}
-                  {s.queue} {t("в очереди", "queued")}{" "}
+                  <Timer /> {t("Выполнено", "Completed")} {s.rows.length} ·{" "}
+                  {t("В очереди", "Queued")} {s.queue}{" "}
                   <progress
                     max={Math.max(1, s.rows.length + s.queue)}
                     value={s.rows.length}
                   />
                 </div>
               )}
+              <Profiles data={data} t={t} notify={notify} />
               {s && (
                 <Addresses key={s.id} session={s} hosts={data.hosts} t={t} />
               )}

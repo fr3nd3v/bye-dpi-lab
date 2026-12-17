@@ -8,7 +8,7 @@ npm.cmd --prefix web run build
 $env:BYEDPI_PATH = (Resolve-Path bin/ciadpi.exe).Path
 python -m pytest -q
 $env:PLAYWRIGHT_BROWSERS_PATH = '0'
-python -m playwright install --only-shell chromium
+python -m playwright install --no-shell chromium
 python -m PyInstaller --clean --noconfirm --onefile --windowed --noupx `
     --name ByeDPI-Lab --add-data 'web/dist;web/dist' --add-data 'bin/ciadpi.exe;bin' `
     --add-data 'packaging/windows/ByeDPI-LICENSE.txt;licenses' `

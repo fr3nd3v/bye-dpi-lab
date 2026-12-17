@@ -71,7 +71,13 @@ async def test_resume(monkeypatch, tmp_path):
 
     async def measure(job, *args):
         return dict(
-            job, time=1, access=True, play=True, latency=15, mbps=2, dns_stats=[]
+            job,
+            time=1,
+            access=True,
+            play=None if job.get("screen") else True,
+            latency=15,
+            mbps=2,
+            dns_stats=[],
         )
 
     async def fast(*args):
@@ -82,5 +88,5 @@ async def test_resume(monkeypatch, tmp_path):
     await recovered.command("resume")
     await recovered.task
     assert recovered.state["status"] == "done"
-    assert len(db.read(1)["rows"]) == 5
+    assert len(db.read(1)["rows"]) == 6
     assert len(db.read(1)["trend"]) == 1

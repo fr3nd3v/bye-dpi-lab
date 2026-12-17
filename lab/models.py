@@ -29,7 +29,7 @@ class Options(BaseModel):
     depth: Literal["tls", "video"] = "video"
     video: str = Field(default="aqz-KE-bpKQ", pattern=r"^[a-zA-Z0-9_-]{11}$")
     seed: int = Field(default=42, ge=0, le=2**31 - 1)
-    count: int = Field(default=6, ge=1, le=1000)
+    count: int = Field(default=48, ge=1, le=1000)
     generations: int = Field(default=5, ge=1, le=100)
     population: int = Field(default=6, ge=2, le=40)
     mutation: float = Field(default=0.25, ge=0, le=1)
@@ -38,7 +38,7 @@ class Options(BaseModel):
     minimum: int = Field(default=1, ge=1, le=128)
     maximum: int = Field(default=8, ge=1, le=128)
     complexity: int = Field(default=2, ge=1, le=2)
-    workers: int = Field(default=1, ge=1, le=3)
+    workers: int = Field(default=2, ge=1, le=3)
     timeout: int = Field(default=20, ge=3, le=90)
     retries: int = Field(default=0, ge=0, le=2)
     repeats: int = Field(default=2, ge=1, le=5)

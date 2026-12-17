@@ -7,14 +7,33 @@ METHODS = ("--split", "--disorder", "--oob", "--disoob")
 RECORD = "--tlsrec"
 FLAGS = (*METHODS, RECORD)
 ALIASES = dict(zip(("-s", "-d", "-o", "-q", "-r"), FLAGS))
-BASE = [
+# Candidate commands, not measured results. Keep early positions diverse.
+BASE = (
     "--split 1",
     "--disorder 1",
     "--tlsrec 1+s",
     "--split 2 --tlsrec 1+s",
     "--disorder 1+s",
     "--split 1+s",
-]
+    "--tlsrec 1",
+    "--disorder 2 --tlsrec 1+s",
+    "--split 2",
+    "--disorder 2",
+    "--split 3+s",
+    "--disorder 3+s",
+    "--tlsrec 2+s",
+    "--split 1 --tlsrec 1",
+    "--disorder 1 --tlsrec 1",
+    "--split 1+s --tlsrec 1",
+    "--disorder 1+s --tlsrec 1",
+    "--split 5",
+    "--disorder 5",
+    "--tlsrec 5",
+    "--oob 1",
+    "--disoob 1",
+    "--oob 1+s",
+    "--disoob 1+s",
+)
 REQUIRED = ("--ip", "--port", "--no-domain", "--no-udp", "--max-conn")
 
 
@@ -40,3 +59,7 @@ def canonical(line, flags=FLAGS):
 
 def digest(line):
     return hashlib.sha256(canonical(line).encode()).hexdigest()
+
+
+def catalog(flags):
+    return [line for line in BASE if all(key in flags for key in line.split()[::2])]

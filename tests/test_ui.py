@@ -33,6 +33,17 @@ async def test_ui(tmp_path, monkeypatch):
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             await page.goto("http://127.0.0.1:8765")
+            await page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+            await page.locator(".preset").first.wait_for()
+            assert await page.locator(".preset").count() == 10
+            await page.get_by_text("Все 24", exact=True).click()
+            assert await page.locator(".preset").count() == 24
+            first = page.locator(".preset").first
+            assert await first.get_by_text("Применить").is_disabled()
+            await first.get_by_text("Скопировать").click()
+            await page.locator(".toast").wait_for()
+            assert await page.evaluate("navigator.clipboard.readText()") == "--split 1"
+            await page.locator(".toast").click()
             await page.locator(".nav").nth(2).click()
             await page.locator("textarea").fill("-s 1\n--split 1")
             await page.get_by_text("Проверить и применить").click()

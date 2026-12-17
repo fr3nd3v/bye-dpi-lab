@@ -29,6 +29,7 @@ export interface Options {
   retries: number;
 }
 export interface Row {
+  reachable?: number;
   current?: string | null;
   cdn?: string[];
   sites?: Record<
@@ -73,6 +74,7 @@ export interface Session {
   rows: Row[];
   ranking: Row[];
   live: Row[];
+  pending: { args: string; dns: string }[];
   events: Event[];
   generation: number;
   queue: number;
@@ -89,6 +91,9 @@ export interface Session {
   }[];
 }
 export interface State {
+  profiles: string[];
+  active: { args: string; dns: string; ipv6: boolean } | null;
+  apply_error: string | null;
   hosts: string[];
   can_exit: boolean;
   session: Session | null;

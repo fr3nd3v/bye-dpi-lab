@@ -2,16 +2,19 @@ import asyncio
 import os
 from contextlib import asynccontextmanager
 from typing import Literal
+
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from .models import Options, SERVERS
-from .process import inspect, ROOT, binary
-from .rules import canonical, FLAGS
-from .search import generate
-from .scheduler import Scheduler
+
+from .active import Player, Selection
+from .models import SERVERS, Options
+from .process import ROOT, binary, inspect
 from .resolver import HOSTS as TARGETS
+from .rules import FLAGS, canonical, catalog
+from .scheduler import Scheduler
+from .search import generate
 from .store import Store
 
 HOSTS = {"127.0.0.1:8765", "localhost:8765"}
@@ -31,11 +34,13 @@ async def lifespan(app):
     lab = app.state.lab = Scheduler(db)
     app.state.commands = asyncio.Lock()
     lab.info = await inspect()
+    app.state.player = Player(lab)
     try:
         yield
     finally:
         if lab.state and lab.state["status"] == "running":
             await lab.command("pause")
+        await app.state.player.stop()
         db.engine.dispose()
 
 
@@ -92,6 +97,9 @@ async def state(sid: int | None = None):
     return dict(
         session=lab.snapshot(sid),
         hosts=TARGETS,
+        profiles=catalog(lab.info["flags"] or FLAGS),
+        active=app.state.player.active,
+        apply_error=app.state.player.error,
         can_exit=hasattr(app.state, "server"),
         history=lab.db.history(),
         engine=dict(
@@ -103,6 +111,17 @@ async def state(sid: int | None = None):
         servers=SERVERS,
         revision=lab.revision,
     )
+
+
+@app.post("/api/apply")
+async def apply_profile(profile: Selection):
+    return await app.state.player.apply(profile)
+
+
+@app.post("/api/disconnect")
+async def disconnect():
+    await app.state.player.stop()
+    return {"ok": True}
 
 
 @app.post("/api/start")

@@ -1,3 +1,4 @@
+import { eligible } from "./ranking";
 import { useState } from "react";
 import {
   CircleCheck,
@@ -20,7 +21,7 @@ export function Addresses({
   const running = session.status === "running";
   const dnsOnly = session.options.mode === "DNS";
   const last = session.rows.at(-1);
-  const preferred = session.ranking.find((r) => r.args && r.access_rate > 0);
+  const preferred = session.ranking.find(eligible);
   const automatic =
     session.live[0] ??
     (running

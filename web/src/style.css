@@ -555,3 +555,185 @@ th,
     margin: 0;
   }
 }
+.summaryBar,
+.profileHeading,
+.activeProfile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hero {
+  padding: 17px 22px;
+}
+.summaryBar .eyebrow {
+  margin-bottom: 4px;
+}
+.summaryBar p,
+.profileHeading p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.summaryBar h2 {
+  font-size: 22px;
+}
+.summaryBar .row {
+  gap: 6px;
+}
+.hero .signal {
+  opacity: 0.55;
+}
+.profiles {
+  padding: 0;
+  overflow: hidden;
+}
+.activeProfile {
+  background: var(--hero);
+  padding: 14px 20px;
+  overflow-wrap: anywhere;
+}
+.profileHeading {
+  padding: 18px 22px;
+}
+.profileHeading h2 {
+  margin-bottom: 0;
+}
+.profileHeading h2 span {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-weight: 600;
+  margin-left: 10px;
+}
+.profiles > p {
+  margin: 0 22px 14px;
+  color: #dc924e;
+}
+.preset {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 26px minmax(155px, 1fr) minmax(144px, 0.62fr) auto;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 12px 22px;
+  font-size: 13px;
+}
+.profileStatus > div,
+.profileActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.command code,
+.activeProfile code {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  user-select: all;
+  color: var(--ink);
+  padding: 0;
+  background: none;
+}
+.command div,
+.profileStatus span,
+.position {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.command div,
+.profileStatus span {
+  display: block;
+  margin-top: 3px;
+}
+.leadingProfile {
+  background: var(--hero);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.leadingProfile .position {
+  color: var(--accent);
+}
+.profileActions button {
+  height: 35px;
+  font-size: 12px;
+}
+.progress progress {
+  accent-color: var(--accent);
+}
+@media (max-width: 1090px) {
+  .preset {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+  .position {
+    display: none;
+  }
+  .profileActions {
+    grid-column: 1/-1;
+  }
+  .profileStatus {
+    text-align: right;
+    font-size: 12px;
+    max-width: 139px;
+  }
+  .profileStatus > div {
+    justify-content: end;
+  }
+  .profileHeading,
+  .hero {
+    padding: 15px;
+  }
+}
+@media (max-width: 600px) {
+  .profileHeading h2 span {
+    margin: 3px 0 0;
+    display: block;
+  }
+  .profileHeading {
+    align-items: start;
+    gap: 7px;
+  }
+  .profileActions button {
+    flex: 1;
+    padding: 0 6px;
+  }
+  .command code {
+    font-size: 12px;
+  }
+  .profileStatus {
+    max-width: 110px;
+  }
+  .summaryBar .row button {
+    font-size: 12px;
+    padding: 0 7px;
+    width: auto;
+  }
+  .summaryBar .row svg {
+    display: none;
+  }
+  .summaryBar .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.progress progress {
+  appearance: none;
+  height: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+  border: 0;
+}
+.progress progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.progress progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.progress progress::-moz-progress-bar {
+  background: var(--accent);
+}

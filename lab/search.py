@@ -44,12 +44,13 @@ def generate(opt, flags, generation, ranked, seen, size):
     if opt.mode == "Manual":
         return items
     if opt.mode == "Quick":
-        for line in BASE:
-            if (
-                all(p.split("+")[0] in positions for p in line.split()[1::2])
-                and len(line.split()) <= 2 * opt.complexity
-            ):
-                for dns in opt.dns:
+        # Test each strategy before spending the next round on another DNS.
+        for dns in opt.dns:
+            for line in BASE:
+                if (
+                    all(p in positions for p in line.split()[1::2])
+                    and len(line.split()) <= 2 * opt.complexity
+                ):
                     add(line, dns, "base")
 
     def random_line():

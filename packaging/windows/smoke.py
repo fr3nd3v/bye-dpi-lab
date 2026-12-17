@@ -48,6 +48,18 @@ def smoke(folder):
             ), state["session"].get("reason")
             assert "ByeDPI Lab" in client.get("/").raise_for_status().text
             print("Automatic Quick session started with targets:", state["hosts"])
+            assert len(state["profiles"]) == 24 and state["session"]["pending"]
+            profile = {"args": state["profiles"][0], "dns": "System", "ipv6": False}
+            assert (
+                client.post("/api/apply", json=profile, timeout=45)
+                .raise_for_status()
+                .json()
+                == profile
+            )
+            assert client.get("/api/state").json()["active"] == profile
+            client.post("/api/disconnect", json={}, timeout=30).raise_for_status()
+            assert client.get("/api/state").json()["active"] is None
+            print("24 presets, interactive Chromium, apply and disconnect passed")
             client.post("/api/exit", json={}).raise_for_status()
             assert app.wait(timeout=45) == 0
             assert (folder / "ByeDPI Lab" / "lab.sqlite").is_file()

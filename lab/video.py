@@ -23,7 +23,8 @@ class Browser:
                 self.runtime = await async_playwright().start()
             if not self.browser or not self.browser.is_connected():
                 self.browser = await self.runtime.chromium.launch(
-                    executable_path=os.getenv("LAB_CHROMIUM"),
+                    executable_path=os.getenv("LAB_CHROMIUM")
+                    or self.runtime.chromium.executable_path,
                     args=[
                         "--disable-quic",
                         "--disable-background-networking",

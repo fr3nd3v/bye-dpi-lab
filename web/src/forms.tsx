@@ -113,7 +113,7 @@ export function Controls({
     </section>
   );
   const presets: Partial<Options>[] = [
-    { mode: "Quick", count: 6, depth: "tls", repeats: 1 },
+    { mode: "Quick", count: 24, depth: "tls", repeats: 1 },
     { mode: "Smart", count: 24, generations: 4, depth: "video", repeats: 2 },
     {
       mode: "Genetic",

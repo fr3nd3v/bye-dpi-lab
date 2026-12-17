@@ -61,7 +61,8 @@ async def gateway(resolver, proxy, budget, errors):
 
     async def relay(r, w):
         while data := await r.read(16384):
-            budget.charge(len(data))
+            if budget is not None:
+                budget.charge(len(data))
             w.write(data)
             await w.drain()
 

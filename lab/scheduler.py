@@ -3,7 +3,7 @@ import time
 from statistics import mean
 import psutil
 from .models import Options
-from .rules import canonical
+from .rules import BASE, canonical
 from .probe import measure
 from .score import summarize
 from .search import generate, job
@@ -57,6 +57,9 @@ class Scheduler:
             queue=len(s["queue"]),
             ranking=rankings(s),
             live=[] if sid else list(self.live.values()),
+            pending=[
+                {"args": j["args"], "dns": j["dns"]} for j in s["queue"] if j["args"]
+            ],
         )
 
     def startup(self):
@@ -70,11 +73,11 @@ class Scheduler:
             options.repeats = 1
         else:
             options.mode = "Quick"
-            options.count = min(options.count, 6)
-            options.workers = 1
+            options.count = min(options.count, len(BASE) * min(2, len(options.dns)))
+            options.workers = min(2, options.workers)
             options.repeats = min(options.repeats, 2)
             options.budget = min(options.budget, 200)
-            options.initial = []
+            options.initial = options.initial[: options.count]
         self.start(options)
 
     def start(self, opt):
@@ -93,14 +96,20 @@ class Scheduler:
             queue = [
                 job("", dns, 0, "dns") for _ in range(opt.repeats) for dns in opt.dns
             ]
+        elif opt.mode == "Quick":
+            # Publish the entire queue before the first network call.
+            queue = [job("", "System", 0, "control")]
+            queue.extend(generate(opt, self.info["flags"], 1, [], set(), opt.count))
+            for item in queue:
+                item["screen"] = True
         else:
             queue = [job("", "System", 0, "control") for _ in range(2)]
         base = dict(
             options=opt.model_dump(),
             status="running",
             queue=queue,
-            phase=queue[0]["phase"],
-            generation=0,
+            phase="scan" if opt.mode == "Quick" else queue[0]["phase"],
+            generation=1 if opt.mode == "Quick" else 0,
             used=0,
             elapsed=0,
             started=time.time(),
@@ -143,6 +152,8 @@ class Scheduler:
         g = s["generation"]
         rows = [r for r in s["rows"] if r["phase"] == "scan"]
         ranked = summarize(rows, opt.weights)
+        if g and not ranked:
+            return False
         if g and len(s["trend"]) < g:
             recent = sorted(
                 [r for r in rows if r["generation"] == g], key=lambda r: r["time"]
@@ -186,20 +197,32 @@ class Scheduler:
                 s.update(queue=queue, generation=g + 1, phase="scan")
                 self.save(f"Generation {g + 1}, queue {len(queue)}", "DEBUG")
                 return True
-        finalists = [
-            r for r in ranked if r["access_rate"] and (opt.depth == "tls" or r["rate"])
-        ][:3]
+        quick = any(row.get("screen") for row in rows)
+        if quick and opt.depth == "tls":
+            return False
+        finalists = []
+        for r in ranked:
+            if not r["access_rate"] or (
+                not quick and opt.depth == "video" and not r["rate"]
+            ):
+                continue
+            if any(f["args"] == r["args"] for f in finalists):
+                continue
+            finalists.append(r)
+            if len(finalists) == 3:
+                break
         if not finalists:
             return False
-        s.update(
-            phase="final",
-            queue=[
-                job(r["args"], r["dns"], g, "final", "repeat")
-                for _ in range(opt.repeats)
-                for r in finalists
-            ]
-            + [job("", "System", g, "control")],
-        )
+        # The preliminary HTTPS pass is never counted as a video attempt.
+        final = [
+            job(r["args"], r["dns"], g, "final", "repeat")
+            for _ in range(opt.repeats + int(quick))
+            for r in finalists
+        ]
+        if quick:
+            final.insert(len(finalists), job("", "System", g, "control"))
+        final.append(job("", "System", g, "control"))
+        s.update(phase="final", queue=final)
         self.save("Sequential verification")
         return True
 
@@ -257,6 +280,32 @@ class Scheduler:
             self.live.pop(key, None)
             result["attempts"] = attempt + 1
             s["queue"].remove(j)
+            if (
+                j.get("screen")
+                and j["args"]
+                and result.get("dns_stats")
+                and not any(x["ok"] for x in result["dns_stats"])
+            ):
+                failures = [
+                    r
+                    for r in s["rows"]
+                    if r.get("screen") and r["args"] and r["dns"] == j["dns"]
+                ]
+                if (
+                    failures
+                    and failures[-1]["dns_stats"]
+                    and not any(x["ok"] for x in failures[-1]["dns_stats"])
+                ):
+                    # No profile can change a failed lookup performed before SOCKS.
+                    s["queue"] = [
+                        other
+                        for other in s["queue"]
+                        if other["dns"] != j["dns"] or id(other) in pending
+                    ]
+                    self.save(
+                        f"DNS unavailable: {j['dns']}. Skipping remaining pairs with this resolver.",
+                        "WARNING",
+                    )
             sync()
             self.save(
                 f"{j['args'] or j['phase']} / {j['dns']} · "
@@ -268,7 +317,9 @@ class Scheduler:
         try:
             while s["queue"] or self.advance(opt):
                 count = opt.workers if s["phase"] == "scan" else 1
-                jobs = [asyncio.create_task(test(j)) for j in s["queue"][:count]]
+                batch_jobs = s["queue"][:count]
+                pending = {id(j) for j in batch_jobs}
+                jobs = [asyncio.create_task(test(j)) for j in batch_jobs]
                 try:
                     await asyncio.gather(*jobs)
                 finally:
