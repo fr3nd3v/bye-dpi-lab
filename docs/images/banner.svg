@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="334" viewBox="0 0 1280 334">
+<title>ByeDPI Lab</title><defs><linearGradient id="bg"><stop stop-color="#101419"/><stop offset="1" stop-color="#142b27"/></linearGradient><linearGradient id="line"><stop stop-color="#65ebbe" stop-opacity="0"/><stop offset=".46" stop-color="#65ebbe"/></linearGradient></defs>
+<rect width="1280" height="334" rx="26" fill="url(#bg)"/>
+<g fill="none" stroke="url(#line)" stroke-width="1.25"><path d="M470 270 C670 245 700 20 866 139 S1080 388 1360 8" opacity="0.120"/>
+<path d="M470 272 C670 240 700 27 866 141 S1080 377 1360 12" opacity="0.135"/>
+<path d="M470 274 C670 235 700 34 866 143 S1080 366 1360 16" opacity="0.150"/>
+<path d="M470 276 C670 230 700 41 866 145 S1080 355 1360 20" opacity="0.165"/>
+<path d="M470 278 C670 225 700 48 866 147 S1080 344 1360 24" opacity="0.180"/>
+<path d="M470 280 C670 220 700 55 866 149 S1080 333 1360 28" opacity="0.195"/>
+<path d="M470 282 C670 215 700 62 866 151 S1080 322 1360 32" opacity="0.210"/>
+<path d="M470 284 C670 210 700 69 866 153 S1080 311 1360 36" opacity="0.225"/>
+<path d="M470 286 C670 205 700 76 866 155 S1080 300 1360 40" opacity="0.240"/>
+<path d="M470 288 C670 200 700 83 866 157 S1080 289 1360 44" opacity="0.255"/>
+<path d="M470 290 C670 195 700 90 866 159 S1080 278 1360 48" opacity="0.270"/>
+<path d="M470 292 C670 190 700 97 866 161 S1080 267 1360 52" opacity="0.285"/>
+<path d="M470 294 C670 185 700 104 866 163 S1080 256 1360 56" opacity="0.300"/>
+<path d="M470 296 C670 180 700 111 866 165 S1080 245 1360 60" opacity="0.315"/>
+<path d="M470 298 C670 175 700 118 866 167 S1080 234 1360 64" opacity="0.330"/>
+<path d="M470 300 C670 170 700 125 866 169 S1080 223 1360 68" opacity="0.345"/>
+<path d="M470 302 C670 165 700 132 866 171 S1080 212 1360 72" opacity="0.360"/>
+<path d="M470 304 C670 160 700 139 866 173 S1080 201 1360 76" opacity="0.375"/>
+<path d="M470 306 C670 155 700 146 866 175 S1080 190 1360 80" opacity="0.390"/>
+<path d="M470 308 C670 150 700 153 866 177 S1080 179 1360 84" opacity="0.405"/>
+<path d="M470 310 C670 145 700 160 866 179 S1080 168 1360 88" opacity="0.420"/>
+<path d="M470 312 C670 140 700 167 866 181 S1080 157 1360 92" opacity="0.435"/>
+<path d="M470 314 C670 135 700 174 866 183 S1080 146 1360 96" opacity="0.450"/>
+<path d="M470 316 C670 130 700 181 866 185 S1080 135 1360 100" opacity="0.465"/>
+<path d="M470 318 C670 125 700 188 866 187 S1080 124 1360 104" opacity="0.480"/>
+<path d="M470 320 C670 120 700 195 866 189 S1080 113 1360 108" opacity="0.495"/>
+<path d="M470 322 C670 115 700 202 866 191 S1080 102 1360 112" opacity="0.510"/>
+<path d="M470 324 C670 110 700 209 866 193 S1080 91 1360 116" opacity="0.525"/>
+<path d="M470 326 C670 105 700 216 866 195 S1080 80 1360 120" opacity="0.540"/>
+<path d="M470 328 C670 100 700 223 866 197 S1080 69 1360 124" opacity="0.555"/>
+<path d="M470 330 C670 95 700 230 866 199 S1080 58 1360 128" opacity="0.570"/>
+<path d="M470 332 C670 90 700 237 866 201 S1080 47 1360 132" opacity="0.585"/>
+<path d="M470 334 C670 85 700 244 866 203 S1080 36 1360 136" opacity="0.600"/>
+<path d="M470 336 C670 80 700 251 866 205 S1080 25 1360 140" opacity="0.615"/>
+<path d="M470 338 C670 75 700 258 866 207 S1080 14 1360 144" opacity="0.630"/>
+<path d="M470 340 C670 70 700 265 866 209 S1080 3 1360 148" opacity="0.645"/>
+<path d="M470 342 C670 65 700 272 866 211 S1080 -8 1360 152" opacity="0.660"/>
+<path d="M470 344 C670 60 700 279 866 213 S1080 -19 1360 156" opacity="0.675"/>
+<path d="M470 346 C670 55 700 286 866 215 S1080 -30 1360 160" opacity="0.690"/>
+<path d="M470 348 C670 50 700 293 866 217 S1080 -41 1360 164" opacity="0.705"/>
+<path d="M470 350 C670 45 700 300 866 219 S1080 -52 1360 168" opacity="0.720"/>
+<path d="M470 352 C670 40 700 307 866 221 S1080 -63 1360 172" opacity="0.735"/></g>
+<rect x="65" y="58" width="48" height="48" fill="#65ebbe" rx="14"/>
+<path d="M74 79v6m6-13v20m6-24v28m6-24v20m6-15v10m6-8v6" stroke="#0d2720" stroke-linecap="round" stroke-width="3"/>
+<g font-family="Segoe UI,Arial,sans-serif"><text x="132" y="89" font-size="21" font-weight="600" letter-spacing="3" fill="#b9c9c7">fr3nd3v</text>
+<text x="59" y="212" fill="#f3f6fa" font-size="94" letter-spacing="-4" font-weight="700">ByeDPI <tspan fill="#65ebbe">Lab</tspan></text>
+<text x="65" y="271" fill="#c1cbcf" font-size="27">Подбор профилей и DNS для YouTube</text></g></svg>
