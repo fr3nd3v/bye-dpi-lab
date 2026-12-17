@@ -10,9 +10,10 @@ if errorlevel 1 (
 )
 .venv\Scripts\python.exe -m pip install -r requirements.txt || goto fail
 .venv\Scripts\python.exe -m playwright install chromium || goto fail
+if not defined BYEDPI_PATH if not exist "bin\ciadpi.exe" .venv\Scripts\python.exe packaging\windows\engine.py || goto fail
 call npm.cmd --prefix web ci || goto fail
 call npm.cmd --prefix web run build || goto fail
-echo Setup complete. Place trusted ciadpi.exe in bin and run start.cmd.
+echo Setup complete. Run start.cmd.
 pause
 exit /b 0
 :fail

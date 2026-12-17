@@ -8,5 +8,7 @@ bin/*
 !bin/README.md
 node_modules/
 dist/
+build/
+*.spec
 *.log
 .env
