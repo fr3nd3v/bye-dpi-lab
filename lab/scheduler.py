@@ -23,6 +23,7 @@ class Scheduler:
         self.state = None
         self.info = {}
         self.next_launch = 0
+        self.live = {}
         history = db.history()
         if history:
             self.state = db.read(history[0]["id"])
@@ -51,7 +52,30 @@ class Scheduler:
         s = self.db.read(sid) if sid else self.state
         if not s:
             return None
-        return dict(s, queue=len(s["queue"]), ranking=rankings(s))
+        return dict(
+            s,
+            queue=len(s["queue"]),
+            ranking=rankings(s),
+            live=[] if sid else list(self.live.values()),
+        )
+
+    def startup(self):
+        # Never resume a challenge, an interrupted job or a manual pause unattended.
+        if self.state and self.state["status"] in ("paused", "running"):
+            return
+        options = Options(**(self.db.preferences() or {}))
+        if self.info["error"]:
+            # Keep diagnostics usable if the engine was quarantined or removed.
+            options.mode = "DNS"
+            options.repeats = 1
+        else:
+            options.mode = "Quick"
+            options.count = min(options.count, 6)
+            options.workers = 1
+            options.repeats = min(options.repeats, 2)
+            options.budget = min(options.budget, 200)
+            options.initial = []
+        self.start(options)
 
     def start(self, opt):
         if (
@@ -195,6 +219,12 @@ class Scheduler:
         lock = asyncio.Lock()
 
         async def test(j):
+            key = id(j)
+
+            def progress(data):
+                self.live[key] = data
+                self.revision += 1
+
             for attempt in range(opt.retries + 1):
                 async with lock:
                     await asyncio.sleep(max(0, self.next_launch - time.monotonic()))
@@ -205,8 +235,10 @@ class Scheduler:
                 ):
                     raise Challenge("Resource limit (CPU/RAM)")
                 try:
-                    async with asyncio.timeout(opt.timeout + 45):
-                        result = await measure(j, opt, self.info["flags"], budget, pool)
+                    async with asyncio.timeout(opt.timeout + 80):
+                        result = await measure(
+                            j, opt, self.info["flags"], budget, pool, progress
+                        )
                 except TimeoutError:
                     result = dict(
                         j,
@@ -222,6 +254,7 @@ class Scheduler:
                     break
                 if attempt < opt.retries:
                     await asyncio.sleep(opt.delay * (attempt + 1))
+            self.live.pop(key, None)
             result["attempts"] = attempt + 1
             s["queue"].remove(j)
             sync()
@@ -251,6 +284,7 @@ class Scheduler:
         except Exception as e:
             s.update(status="paused", reason=f"{type(e).__name__}: {str(e)[:200]}")
         finally:
+            self.live.clear()
             sync()
             try:
                 await pool.close()

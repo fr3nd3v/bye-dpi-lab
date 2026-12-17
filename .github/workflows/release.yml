@@ -1,0 +1,29 @@
+name: Publish tested Windows build
+on:
+  push:
+    tags: ['v*']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Select successful main build of the tagged commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id="$(gh run list --workflow windows.yml --branch main --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          [[ "$run_id" =~ ^[0-9]+$ ]]
+          gh run download "$run_id" --name ByeDPI-Lab-Windows-x64
+          sha256sum --check ByeDPI-Lab.exe.sha256
+          echo "Verified build $run_id"
+      - name: Publish one-file app and checksum
+        run: |
+          gh release create "$GITHUB_REF_NAME" ByeDPI-Lab.exe ByeDPI-Lab.exe.sha256 \
+            --verify-tag --title "ByeDPI Lab $GITHUB_REF_NAME · Windows x64" \
+            --notes 'Скачайте **ByeDPI-Lab.exe** и запустите. Встроены ByeDPI 17.3 и Chromium. Проверка шести адресов и быстрый подбор начинаются автоматически. Веб-интерфейс откроется на 127.0.0.1:8765. Приложение не меняет системные настройки сети. Для выхода нажмите кнопку питания в правом верхнем углу. Сборка без цифровой подписи. Контрольная сумма SHA-256 приложена.'

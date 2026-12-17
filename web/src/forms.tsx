@@ -158,13 +158,24 @@ export function Controls({
       <>
         <section>
           <h2>ByeDPI {data.engine.version}</h2>
-          <code>{data.engine.path}</code>
-          <p>
-            {t(
-              "Для смены пути задайте BYEDPI_PATH перед запуском. Используйте только доверенную сборку.",
-              "Set BYEDPI_PATH before launch to change the path. Only use trusted builds.",
-            )}
-          </p>
+          {data.engine.bundled ? (
+            <p>
+              {t(
+                "Встроенная версия для Windows x64",
+                "Bundled Windows x64 engine",
+              )}
+            </p>
+          ) : (
+            <>
+              <code>{data.engine.path}</code>
+              <p>
+                {t(
+                  "Для смены пути задайте BYEDPI_PATH перед запуском. Используйте только доверенную сборку.",
+                  "Set BYEDPI_PATH before launch to change the path. Only use trusted builds.",
+                )}
+              </p>
+            </>
+          )}
           <B onClick={refresh}>
             <RefreshCw />
             {t("Проверить файл", "Check binary")}

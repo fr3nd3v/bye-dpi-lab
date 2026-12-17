@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
+  Power,
   AudioLines,
   ChartNoAxesCombined,
   CheckCheck,
@@ -30,6 +31,7 @@ import {
 import "@fontsource-variable/manrope";
 import "./style.css";
 import { Button as B } from "./components/ui/button";
+import { Addresses } from "./addresses";
 import { Controls } from "./forms";
 import { Plot, Logs, Optimization, Results } from "./reports";
 import { api, date, num, type State, type T, type Options } from "./model";
@@ -59,6 +61,7 @@ function App() {
   const [lang, setLang] = useState(localStorage.lang || "ru"),
     [theme, setTheme] = useState(localStorage.theme || "dark");
   const t: T = (r, e) => (lang === "ru" ? r : e);
+  const [closed, setClosed] = useState(false);
   const [data, setData] = useState<State>(),
     [o, setOptions] = useState<Options>(),
     [online, setOnline] = useState(false),
@@ -87,6 +90,7 @@ function App() {
     document.documentElement.className = theme;
   }, [lang, theme]);
   useEffect(() => {
+    if (closed) return;
     let disposed = false,
       socket: WebSocket,
       timer: number,
@@ -121,13 +125,25 @@ function App() {
       clearTimeout(timer);
       socket.close();
     };
-  }, [sid]);
+  }, [sid, closed]);
   useEffect(() => {
     if (msg) {
       const handle = setTimeout(() => notify(""), 6500);
       return () => clearTimeout(handle);
     }
   }, [msg]);
+  if (closed)
+    return (
+      <article>
+        <h1>ByeDPI Lab</h1>
+        <p>
+          {t(
+            "Приложение остановлено. Вкладку можно закрыть.",
+            "Application stopped. You can close this tab.",
+          )}
+        </p>
+      </article>
+    );
   if (!data || !o)
     return (
       <main>
@@ -148,6 +164,7 @@ function App() {
   async function act(path: string, body: unknown = {}) {
     try {
       await api(path, body);
+      if (path === "exit") setClosed(true);
       if (path === "start") {
         select("");
         nav((body as Options).mode === "DNS" ? 4 : 0);
@@ -158,10 +175,9 @@ function App() {
   }
   function start(p: Partial<Options> = {}) {
     if (!data?.engine.version && p.mode !== "DNS") {
-      nav(7);
       notify(
         t(
-          "Подключите ciadpi или запустите тест DNS",
+          "ByeDPI недоступен. Проверьте файл или скачайте готовый EXE.",
           "Connect ciadpi or use DNS benchmark",
         ),
       );
@@ -214,9 +230,15 @@ function App() {
         {t("К последней сессии", "Latest session")}
       </B>
     ) : (
-      <B variant="default" disabled={!online} onClick={() => start()}>
+      <B
+        variant="default"
+        disabled={!online}
+        onClick={() => start(data.engine.version ? {} : { mode: "DNS" })}
+      >
         <Play fill="currentColor" />
-        {t("Начать автоматический подбор", "Start automatic scan")}
+        {data.engine.version
+          ? t("Начать автоматический подбор", "Start automatic scan")
+          : t("Проверить DNS", "Benchmark DNS")}
       </B>
     );
   const optimize = (lines: string[]) => {
@@ -323,6 +345,27 @@ function App() {
           >
             {theme === "dark" ? <Sun /> : <Moon />}
           </B>
+          {data.can_exit && (
+            <B
+              variant="ghost"
+              size="sm"
+              title={t("Завершить приложение", "Exit app")}
+              aria-label={t("Завершить приложение", "Exit app")}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    t(
+                      "Завершить ByeDPI Lab? Незавершённая проверка останется на паузе.",
+                      "Exit ByeDPI Lab? Unfinished scans will be paused.",
+                    ),
+                  )
+                )
+                  act("exit");
+              }}
+            >
+              <Power />
+            </B>
+          )}
         </header>
         <article>
           <div className="title">
@@ -349,6 +392,23 @@ function App() {
               {msg}
             </button>
           )}
+          {data.engine.error && (
+            <div className="warn">
+              {t(
+                "ByeDPI недоступен. Доступна проверка DNS.",
+                "ByeDPI unavailable. DNS checks are available.",
+              )}{" "}
+              {data.engine.error} ·{" "}
+              <a
+                className="accent"
+                href="https://github.com/fr3nd3v/bye-dpi-lab/releases/latest"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("Скачать EXE", "Download EXE")}
+              </a>
+            </div>
+          )}
           {s?.reason && <div className="warn">{s.reason}</div>}
           {busy && page !== 0 && <div className="row mb-4">{controls}</div>}
           {page === 0 && (
@@ -364,7 +424,11 @@ function App() {
                         ? t("Готово к запуску", "Ready to scan")
                         : t("Требуется ByeDPI", "Connect ByeDPI")}
                   </div>
-                  <h2>{t("Подбор конфигурации", "Configuration scan")}</h2>
+                  <h2>
+                    {dns
+                      ? t("Тест DNS", "DNS benchmark")
+                      : t("Подбор конфигурации", "Configuration scan")}
+                  </h2>
                   <p>
                     {s
                       ? `${opts.mode}  ·  ${t("Поколение", "Generation")} ${s.generation}  ·  ${s.elapsed} ${t("с", "s")}  ·  ${(s.used / 1e6).toFixed(1)} / ${opts.budget} MB`
@@ -391,6 +455,9 @@ function App() {
                     value={s.rows.length}
                   />
                 </div>
+              )}
+              {s && (
+                <Addresses key={s.id} session={s} hosts={data.hosts} t={t} />
               )}
               <div className="metrics">
                 {metrics.map(([Icon, name, value]) => (

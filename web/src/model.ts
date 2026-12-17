@@ -29,6 +29,13 @@ export interface Options {
   retries: number;
 }
 export interface Row {
+  current?: string | null;
+  cdn?: string[];
+  sites?: Record<
+    string,
+    { http?: number; error?: string; verified?: boolean; tls_ms?: number }
+  >;
+  dns_stats?: { host: string; ms: number; ok: boolean; error?: string }[];
   args: string;
   dns: string;
   score: number;
@@ -65,6 +72,7 @@ export interface Session {
   options: Options;
   rows: Row[];
   ranking: Row[];
+  live: Row[];
   events: Event[];
   generation: number;
   queue: number;
@@ -81,11 +89,14 @@ export interface Session {
   }[];
 }
 export interface State {
+  hosts: string[];
+  can_exit: boolean;
   session: Session | null;
   settings: Options;
   servers: string[];
   engine: {
     version: string | null;
+    bundled: boolean;
     error: string | null;
     flags: string[];
     path: string;

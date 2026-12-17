@@ -11,6 +11,7 @@ from .process import inspect, ROOT, binary
 from .rules import canonical, FLAGS
 from .search import generate
 from .scheduler import Scheduler
+from .resolver import HOSTS as TARGETS
 from .store import Store
 
 HOSTS = {"127.0.0.1:8765", "localhost:8765"}
@@ -71,13 +72,33 @@ async def bad(request, exc):
     return JSONResponse({"detail": str(exc)}, 400)
 
 
+@app.get("/api/health")
+async def health():
+    return {"app": "ByeDPI Lab"}
+
+
+@app.post("/api/exit")
+async def exit_app():
+    server = getattr(app.state, "server", None)
+    if server is None:
+        raise ValueError("Launch via run.py to use this action")
+    server.should_exit = True
+    return {"ok": True}
+
+
 @app.get("/api/state")
 async def state(sid: int | None = None):
     lab = app.state.lab
     return dict(
         session=lab.snapshot(sid),
+        hosts=TARGETS,
+        can_exit=hasattr(app.state, "server"),
         history=lab.db.history(),
-        engine=dict(lab.info, path=str(binary())),
+        engine=dict(
+            lab.info,
+            path=str(binary()),
+            bundled=(ROOT / "licenses/ByeDPI-LICENSE.txt").is_file(),
+        ),
         settings=lab.db.preferences() or Options().model_dump(),
         servers=SERVERS,
         revision=lab.revision,

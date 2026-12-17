@@ -191,7 +191,10 @@ export function Results({
     );
   const selected = rows.filter((r) => chosen.includes(key(r)));
   const subset = selected.length ? selected : rows;
-  const headers: Exclude<keyof Row,"comparison">[] = dns
+  const headers: Exclude<
+    keyof Row,
+    "comparison" | "cdn" | "sites" | "dns_stats"
+  >[] = dns
     ? ["dns", "dns_ms", "dns_success", "dns_errors", "tests", "time"]
     : [
         "args",

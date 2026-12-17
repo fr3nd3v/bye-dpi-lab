@@ -57,7 +57,7 @@ async def check(host, resolver, port, budget):
         writer.close()
 
 
-async def measure(job, opt, flags, budget, browser):
+async def measure(job, opt, flags, budget, browser, progress=None):
     resolver = Resolver(job["dns"], opt.ipv6)
     data = {
         **job,
@@ -72,12 +72,15 @@ async def measure(job, opt, flags, budget, browser):
     try:
         async with proxy(job["args"], flags) as port:
             for host in HOSTS:
+                if progress:
+                    progress(dict(data, current=host))
                 if budget.left <= 0:
                     raise Limit("Traffic limit")
                 try:
                     async with asyncio.timeout(min(opt.timeout, 10)):
                         if opt.mode == "DNS":
                             await resolver.lookup(host)
+                            data["sites"][host] = {"dns": True}
                         else:
                             info = await check(host, resolver, port, budget)
                             data["sites"][host] = info
@@ -86,7 +89,7 @@ async def measure(job, opt, flags, budget, browser):
                                     access=info["verified"], latency=info["tls_ms"]
                                 )
                                 if not data["access"]:
-                                    raise RuntimeError(
+                                    data["error"] = (
                                         f"Unverified YouTube HTML (HTTP {info['http']})"
                                     )
                 except (Limit, Challenge):
@@ -97,13 +100,15 @@ async def measure(job, opt, flags, budget, browser):
                     }
                     if host == HOSTS[0] and opt.mode != "DNS":
                         data["access"] = False
-                        raise
+                        data["error"] = data["sites"][host]["error"]
                 await asyncio.sleep(0.12)
+            if progress:
+                progress(dict(data, current=None))
             if opt.mode == "DNS":
                 data["access"] = all(x["ok"] for x in resolver.stats)
                 if not data["access"]:
                     data["error"] = "DNS lookup failed"
-            elif opt.depth == "video":
+            elif opt.depth == "video" and data["access"]:
                 await playback(browser, resolver, port, budget, opt, data)
     except (Limit, Challenge):
         raise

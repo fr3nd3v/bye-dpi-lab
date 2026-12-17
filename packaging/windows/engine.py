@@ -1,4 +1,5 @@
 """Fetch the upstream x64 release during build or source setup, never at app startup."""
+
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
