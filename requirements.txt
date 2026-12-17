@@ -1,0 +1,10 @@
+fastapi>=0.116,<1
+uvicorn[standard]>=0.35,<1
+pydantic>=2.11,<3
+sqlalchemy>=2.0.41,<2.1
+dnspython[doh]>=2.7,<3
+playwright>=1.53,<2
+psutil>=6,<8
+httpx>=0.28,<1
+pytest>=8,<10
+pytest-asyncio>=1,<2
